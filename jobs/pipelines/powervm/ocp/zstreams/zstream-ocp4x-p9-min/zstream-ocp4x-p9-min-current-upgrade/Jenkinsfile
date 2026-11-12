@@ -100,7 +100,7 @@ pipeline {
                     else if (env.OCP_RELEASE == "4.17") {
                         env.REDHAT_RELEASE = "9.8"
                         env.GOLANG_TARBALL = "https://golang.org/dl/go1.22.4.linux-ppc64le.tar.gz"
-                    } 
+                    }
                     else if (env.OCP_RELEASE == "4.18"){
                         env.REDHAT_RELEASE = "9.8"
                         env.GOLANG_TARBALL = "https://golang.org/dl/go1.22.4.linux-ppc64le.tar.gz"
@@ -322,7 +322,7 @@ pipeline {
                                 if [ ! -s "${WORKSPACE}/deploy/terraform_outputs.txt" ]; then
                                     make terraform:output TERRAFORM_DIR=.${TARGET} > ${WORKSPACE}/deploy/terraform_outputs.txt 2>/dev/null || true
                                 fi
-                                export JIRA_BASE_URL="https://jsw.ibm.com"
+                                export JIRA_BASE_URL="https://ibm-infrastructure.atlassian.net"
                                 chmod +x ${scriptPath} || true
                                 python3 ${scriptPath} post-report \
                                     --issue "${jiraIssue}" \
