@@ -33,7 +33,7 @@ pipeline {
         POWERVS = false
         SCRIPT_DEPLOYMENT = false
         WAIT_FOR_DEBUG = "1"
-        REDHAT_RELEASE = "9.8"
+        REDHAT_RELEASE = "9.9" //Use the RHEL9.9 for OCP 4.22 and above deployments for bastion
 
         //Branch
         OPENSHIFT_POWERVC_GIT_TF_DEPLOY_BRANCH="main"//The download branch
