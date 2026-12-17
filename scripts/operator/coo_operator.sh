@@ -5,16 +5,23 @@ rm -rf ~/.ansible
 ansible all -m setup -a 'gather_subset=!all'
 cd ${WORKSPACE}/ocp4-playbooks-extras 
 
+# Directory on the bastion where the role writes e2e-output.txt and e2e-summary.txt
+COO_RESULTS_DIR="/root/coo-results"
+
 cp examples/ocp_coo_vars.yaml coo_vars.yaml
 sed -i \
+-e "s|coo_operator_deploy:.*$|coo_operator_deploy: true|g" \
+-e "s|coo_cleanup:.*$|coo_cleanup: false|g" \
+-e "s|enable_coo_stack:.*$|enable_coo_stack: true|g" \
 -e "s|enable_logging_uiplugin:.*$|enable_logging_uiplugin: true|g" \
 -e "s|enable_distributed_tracing_uiplugin:.*$|enable_distributed_tracing_uiplugin: true|g" \
 -e "s|enable_troubleshootingpanel_uiplugin:.*$|enable_troubleshootingpanel_uiplugin: true|g" \
 -e "s|enable_monitoring_uiplugin:.*$|enable_monitoring_uiplugin: true|g" \
 -e "s|enable_perses_dashboard:.*$|enable_perses_dashboard: true|g" \
 -e "s|coo_catalogsource_image:.*$|coo_catalogsource_image: \"${COO_CATALOGSOURCE_IMAGE}\"|" \
--e "s|coo_enable_global_secret :.*$|coo_enable_global_secret: false|g" \
+-e "s|coo_enable_global_secret:.*$|coo_enable_global_secret: false|g" \
 coo_vars.yaml
+echo "coo_results_dir: \"${COO_RESULTS_DIR}\"" >> coo_vars.yaml
 
 cat coo_vars.yaml
 
@@ -25,6 +32,7 @@ sed -i 's/ansible_connection=local/ansible_connection=ssh/g' coo-inventory
 sed -i "s|ssh|ssh ansible_ssh_private_key_file=${WORKSPACE}/deploy/id_rsa|g" coo-inventory
 cat coo-inventory
 
+# Loki secret required by the logging UIPlugin (role checks that lokicred-secret exists)
 ssh -i ${WORKSPACE}/deploy/id_rsa root@${BASTION_IP} <<EOF
 oc get ns openshift-logging >/dev/null 2>&1 || oc create ns openshift-logging
 
@@ -41,8 +49,14 @@ EOF
 # Install dependency
 python3 -m pip install --break-system-packages kubernetes openshift
 
-# ansible-galaxy collection install kubernetes.core
 ansible-playbook  -i coo-inventory -e @coo_vars.yaml playbooks/ocp-coo.yml -vvv
+rc=$?
 # Note: the role's e2e.yaml archives /tmp/coo_logs and fetches it to deploy/coo_testoutput.tar.gz automatically
 
+# Bring the e2e results written by the role (coo_results_dir) back to the Jenkins workspace
+for f in e2e-output.txt e2e-summary.txt; do
+  scp -i ${WORKSPACE}/deploy/id_rsa -o StrictHostKeyChecking=no root@${BASTION_IP}:${COO_RESULTS_DIR}/${f} ${WORKSPACE}/deploy/coo-${f} || echo "Could not fetch ${f}"
+done
+cat ${WORKSPACE}/deploy/coo-e2e-summary.txt 2>/dev/null
 
+exit $rc
