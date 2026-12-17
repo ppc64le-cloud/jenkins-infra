@@ -20,10 +20,13 @@ pipeline {
         booleanParam(defaultValue: false, name: 'RunCoE2e', description: 'Select if you want to run Compliance operator e2e tests. E2e runs after cluster Deployed')
         booleanParam(defaultValue: false, name: 'RunFioE2e', description: 'Select if you want to run Fio operator e2e tests. E2e runs after cluster Deployed')
         booleanParam(defaultValue: false, name: 'InstallLSO', description: 'Install Local Storage Operator')
+        booleanParam(defaultValue: false, name: 'InstallCOO', description: 'Install Cluster Observability Operator')
         string(defaultValue: '', description: 'Enter index image for installing LSO', name: 'IndexImageLSO')
         string(defaultValue: '', description: 'Enter index image if you want to run the CO e2e', name: 'IndexImageCo')
         string(defaultValue: '', description: 'Enter index image if you want to run the FIO e2e', name: 'IndexImagefio')
         string(defaultValue: '', description: 'Enter index image if you want to run the Metallb e2e', name: 'IndexImageMetallb')
+        string(defaultValue: '', description: 'Enter index image for deploying COO', name: 'IndexImageCOO')
+        
     } 
     environment {
    
@@ -69,7 +72,7 @@ pipeline {
         FIO_CATALOGSOURCE_IMAGE = "${params.IndexImagefio}"
         //COO Operator e2e 
         ENABLE_COO_INSTALL = "${params.InstallCOO}"
-        COO_CATALOGSOURCE_IMAGE = "${params.CatalogImageCOO}"
+        COO_CATALOGSOURCE_IMAGE = "${params.IndexImageCOO}"
         COS_STANDARD_KEY= credentials('COS_STANDARD_KEY')
         COS_STANDARD_SECRET= credentials('COS_STANDARD_SECRET')
         //Ip address for metallb Operators E2E
