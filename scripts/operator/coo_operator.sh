@@ -21,7 +21,8 @@ sed -i \
 -e "s|coo_catalogsource_image:.*$|coo_catalogsource_image: \"${COO_CATALOGSOURCE_IMAGE}\"|" \
 -e "s|coo_enable_global_secret:.*$|coo_enable_global_secret: false|g" \
 coo_vars.yaml
-echo "coo_results_dir: \"${COO_RESULTS_DIR}\"" >> coo_vars.yaml
+# The example file may not end with a newline, so start on a new line
+printf '\ncoo_results_dir: "%s"\n' "${COO_RESULTS_DIR}" >> coo_vars.yaml
 
 cat coo_vars.yaml
 
