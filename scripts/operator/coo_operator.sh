@@ -84,6 +84,20 @@ echo; echo "----- describe subscription"
 oc describe subscription cluster-observability-operator -n $NS 2>&1 | tail -40 || true
 run oc get pods -n $NS -o wide
 run oc get events -n $NS --sort-by=.lastTimestamp
+
+# Bundle unpack: OLM runs the unpack Job/pod in openshift-marketplace. Subscription
+# condition BundleUnpacking=True means this is stuck (e.g. ImagePullBackOff on the bundle image).
+run oc get jobs -n openshift-marketplace
+run oc get pods -n openshift-marketplace -o wide
+echo; echo "----- non-Running pods in openshift-marketplace (describe, tail)"
+for p in $(oc get pods -n openshift-marketplace --no-headers 2>/dev/null | awk '$3!="Running" && $3!="Completed"{print $1}'); do
+  echo "=== $p"; oc describe pod $p -n openshift-marketplace 2>&1 | tail -25 || true
+done
+run oc get events -n openshift-marketplace --sort-by=.lastTimestamp
+run oc get imagedigestmirrorset
+run oc get imagetagmirrorset
+echo; echo "----- registry hosts in cluster pull-secret (names only)"
+oc get secret pull-secret -n openshift-config -o jsonpath='{.data.\.dockerconfigjson}' 2>/dev/null | base64 -d 2>/dev/null | grep -o '"[a-zA-Z0-9.:_-]*\.[a-zA-Z0-9.:_-]*":{' | tr -d '":{' || true
 echo; echo "----- olm-operator / catalog-operator logs (tail)"
 oc logs -n openshift-operator-lifecycle-manager deploy/catalog-operator --tail=30 2>&1 || true
 oc logs -n openshift-operator-lifecycle-manager deploy/olm-operator --tail=30 2>&1 || true
