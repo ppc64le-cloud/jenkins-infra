@@ -26,6 +26,8 @@ pipeline {
         string(defaultValue: '', description: 'Enter index image if you want to run the FIO e2e', name: 'IndexImagefio')
         string(defaultValue: '', description: 'Enter index image if you want to run the Metallb e2e', name: 'IndexImageMetallb')
         string(defaultValue: '', description: 'Enter index image for deploying COO', name: 'IndexImageCOO')
+        string(defaultValue: '', description: 'Cluster Logging operator channel for COO (coo_cluster_logging_channel)', name: 'COOClusterLoggingChannel')
+        string(defaultValue: '', description: 'Loki operator channel for COO (coo_loki_channel)', name: 'COOLokiChannel')
         
     } 
     environment {
@@ -73,6 +75,8 @@ pipeline {
         //COO Operator e2e 
         ENABLE_COO_INSTALL = "${params.InstallCOO}"
         COO_CATALOGSOURCE_IMAGE = "${params.IndexImageCOO}"
+        COO_CLUSTER_LOGGING_CHANNEL = "${params.COOClusterLoggingChannel}"
+        COO_LOKI_CHANNEL = "${params.COOLokiChannel}"
         COS_STANDARD_KEY= credentials('COS_STANDARD_KEY')
         COS_STANDARD_SECRET= credentials('COS_STANDARD_SECRET')
         //Ip address for metallb Operators E2E
