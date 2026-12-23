@@ -57,7 +57,7 @@ EOF
 # Install dependency
 python3 -m pip install --break-system-packages kubernetes openshift
 
-ansible-playbook  -i coo-inventory -e @coo_vars.yaml playbooks/ocp-coo.yml -vvv
+ansible-playbook  -i coo-inventory -e @coo_vars.yaml playbooks/ocp-coo.yml 
 rc=$?
 # Note: the role's e2e.yaml archives /tmp/coo_logs and fetches it to deploy/coo_testoutput.tar.gz automatically
 
