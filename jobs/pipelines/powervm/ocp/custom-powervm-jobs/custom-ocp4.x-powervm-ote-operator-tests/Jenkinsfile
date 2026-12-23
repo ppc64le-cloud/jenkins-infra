@@ -53,6 +53,8 @@ pipeline {
         REDHAT_USERNAME = credentials('REDHAT_USERNAME')
         REDHAT_PASSWORD = credentials('REDHAT_PASSWORD')
         PULL_SECRET = credentials('PULL_SECRET')
+        COS_STANDARD_KEY = credentials('COS_STANDARD_KEY')
+        COS_STANDARD_SECRET = credentials('COS_STANDARD_SECRET')
 
         //Env constants
         POWERVC_CLOUD = "scnlonprem"
