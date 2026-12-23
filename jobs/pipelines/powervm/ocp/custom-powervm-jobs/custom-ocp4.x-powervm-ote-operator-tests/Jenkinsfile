@@ -208,9 +208,24 @@ pipeline {
                     // Playbook-based operators run ocp4-playbooks-extras from the agent
                     cloneRepo(env.PLAYBOOKS_REPO, "ocp4-playbooks-extras", "*/${env.PLAYBOOKS_BRANCH}")
                     // 0 = passed, 2 = tests failed (UNSTABLE), other = automation failed (FAILURE). The cluster is kept either way.
-                    def rc = sh(returnStatus: true, script: '''
-                        cd ${WORKSPACE} && chmod +x ./scripts/operator/ote/run-operator-tests.sh && ./scripts/operator/ote/run-operator-tests.sh
-                    ''')
+                    def rc
+                    if (env.OPERATOR_NAME == 'security-profiles-operator') {
+                        withCredentials([
+                            usernamePassword(
+                                credentialsId: 'quay-credentials',
+                                usernameVariable: 'QUAY_USER',
+                                passwordVariable: 'QUAY_TOKEN'
+                            )
+                         ]) {
+                            rc = sh(returnStatus: true, script: '''
+                            cd ${WORKSPACE} && chmod +x ./scripts/operator/ote/run-operator-tests.sh && ./scripts/operator/ote/run-operator-tests.sh
+                            ''')
+                        }
+                    } else {
+                        rc = sh(returnStatus: true, script: '''
+                            cd ${WORKSPACE} && chmod +x ./scripts/operator/ote/run-operator-tests.sh && ./scripts/operator/ote/run-operator-tests.sh
+                            ''')
+                    }
                     if (rc == 2) {
                         echo 'Operator tests failed, see the Test Result tab / archived results'
                         env.FAILED_STAGE = env.STAGE_NAME
