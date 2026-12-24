@@ -208,9 +208,21 @@ pipeline {
                     // Playbook-based operators run ocp4-playbooks-extras from the agent
                     cloneRepo(env.PLAYBOOKS_REPO, "ocp4-playbooks-extras", "*/${env.PLAYBOOKS_BRANCH}")
                     // 0 = passed, 2 = tests failed (UNSTABLE), other = automation failed (FAILURE). The cluster is kept either way.
-                    def rc = sh(returnStatus: true, script: '''
-                        cd ${WORKSPACE} && chmod +x ./scripts/operator/ote/run-operator-tests.sh && ./scripts/operator/ote/run-operator-tests.sh
-                    ''')
+                    def runTests = {
+                        sh(returnStatus: true, script: '''
+                            cd ${WORKSPACE} && chmod +x ./scripts/operator/ote/run-operator-tests.sh && ./scripts/operator/ote/run-operator-tests.sh
+                        ''')
+                    }
+                    def rc
+                    if (env.OPERATOR_NAME == 'coo') {
+                        // COS_STANDARD_* are only needed for COO (lokicred-secret), so a missing credential only fails the COO run
+                        withCredentials([string(credentialsId: 'COS_STANDARD_KEY', variable: 'COS_STANDARD_KEY'),
+                                         string(credentialsId: 'COS_STANDARD_SECRET', variable: 'COS_STANDARD_SECRET')]) {
+                            rc = runTests()
+                        }
+                    } else {
+                        rc = runTests()
+                    }
                     if (rc == 2) {
                         echo 'Operator tests failed, see the Test Result tab / archived results'
                         env.FAILED_STAGE = env.STAGE_NAME
